@@ -1,0 +1,17 @@
+[Unit]
+Description=Activate Windows dynamic-disk (LDM) volumes via device-mapper
+DefaultDependencies=no
+After=systemd-udev-trigger.service
+Before=local-fs-pre.target shutdown.target
+Wants=local-fs-pre.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/udevadm settle
+ExecStart=/usr/bin/ldmtool create all
+ExecStop=/usr/bin/ldmtool remove all
+
+[Install]
+WantedBy=local-fs.target
