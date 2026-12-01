@@ -12,6 +12,9 @@ lsblk -no PARTTYPENAME 2>/dev/null | grep -q 'Microsoft LDM data' || exit 0
 command -v ldmtool >/dev/null || sudo apt-get install -y ldmtool
 
 sudo install -Dm644 ldmtool.service /etc/systemd/system/ldmtool.service
+sudo install -Dm644 90-ldm-raid-hide-members.rules /etc/udev/rules.d/90-ldm-raid-hide-members.rules
+sudo udevadm control --reload
+sudo udevadm trigger --subsystem-match=block --action=change
 sudo systemctl daemon-reload
 sudo systemctl enable --now ldmtool.service
 

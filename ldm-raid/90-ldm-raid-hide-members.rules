@@ -1,0 +1,3 @@
+# Hide the individual mirror members from udisks/file managers; only the
+# assembled ldm_vol_* device should be mountable.
+ENV{DM_NAME}=="ldm_part_*", ENV{UDISKS_IGNORE}="1"
