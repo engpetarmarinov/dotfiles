@@ -7,3 +7,6 @@ herdr/*.sock
 herdr/release-notes.json
 herdr/session.json
 ghostty/os.conf
+
+# herdr runtime state (~/.config/herdr is linked here)
+herdr/session-snapshots/
