@@ -36,3 +36,9 @@ cask 'dbeaver-community'
 karabiner_hosts = File.readlines(File.expand_path('~/.dotfiles/karabiner/hosts'), chomp: true)
                       .reject { |l| l.empty? || l.start_with?('#') } rescue []
 cask 'karabiner-elements' if karabiner_hosts.include?(`scutil --get LocalHostName 2>/dev/null`.strip)
+
+# VS Code extensions
+vscode 'vscodevim.vim'
+vscode 'golang.go'
+vscode 'anthropic.claude-code'
+vscode 'ms-vscode.makefile-tools'

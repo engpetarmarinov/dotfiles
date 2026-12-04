@@ -28,6 +28,13 @@ defaults write com.apple.dock autohide-time-modifier -float 0
 defaults write com.apple.dock autohide-delay -float 0
 defaults write com.apple.dock showhidden -bool true
 
+# Option+Q switches keyboard layout ("Select the previous input source", id 60).
+# parameters = (char code of 'q', virtual key code of Q, Option modifier mask)
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
+  '{ enabled = 1; value = { parameters = (113, 12, 524288); type = standard; }; }'
+# Reload keyboard shortcuts without logging out
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 # Apply changes
 killall Dock
 killall Finder
