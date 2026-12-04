@@ -3,7 +3,7 @@ Brewfile.lock.json
 /.idea/
 herdr/.plugins.lock
 herdr/*.log
-herdr/*.sock
+herdr/*.sock*
 herdr/release-notes.json
 herdr/session.json
 ghostty/os.conf
