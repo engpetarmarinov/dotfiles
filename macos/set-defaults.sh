@@ -35,6 +35,10 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
 # Reload keyboard shortcuts without logging out
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
+# Keyboard backlight off, and don't turn it back on in low light.
+# No defaults key exists for this, so it calls the private CoreBrightness API.
+swift "$(dirname "$0")/keyboard-backlight.swift" || echo "⚠ could not turn off keyboard backlight"
+
 # Apply changes
 killall Dock
 killall Finder
