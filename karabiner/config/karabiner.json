@@ -12,6 +12,27 @@
                     "to": [{ "key_code": "escape" }]
                 }
             ],
+            "complex_modifications": {
+                "rules": [
+                    {
+                        "description": "Option+Q toggles keyboard layout (U.S. <-> Bulgarian Phonetic)",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": { "key_code": "q", "modifiers": { "mandatory": ["option"] } },
+                                "to": [{ "select_input_source": { "language": "^bg$" } }],
+                                "conditions": [{ "type": "input_source_unless", "input_sources": [{ "language": "^bg$" }] }]
+                            },
+                            {
+                                "type": "basic",
+                                "from": { "key_code": "q", "modifiers": { "mandatory": ["option"] } },
+                                "to": [{ "select_input_source": { "language": "^en$" } }],
+                                "conditions": [{ "type": "input_source_if", "input_sources": [{ "language": "^bg$" }] }]
+                            }
+                        ]
+                    }
+                ]
+            },
             "devices": [
                 {
                     "//": "Built-in UK/ISO MacBook keyboard: § key types ` like ANSI; fn <-> left command",
