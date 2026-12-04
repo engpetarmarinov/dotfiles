@@ -1,11 +1,14 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # dot
 #
 # `dot` handles installation, updates, things like that. Run it periodically
 # to make sure you're on the latest and greatest.
+#
+# Every step runs even if an earlier one failed; failures are listed at the end
+# and make `dot` exit non-zero.
 
-set -e
+set -uo pipefail
 
 parentDirectory="$(cd "$(dirname "$0")" && pwd -P)"
 dotfilesDirectory="$(cd "$(dirname "$parentDirectory")" && pwd -P)"
@@ -28,7 +31,6 @@ while test $# -gt 0; do
 			;;
 		"-e"|"--edit")
 			exec "$EDITOR" "$dotfilesDirectory"
-			exit
 			;;
 		*)
 			echo "Invalid option: $1"
@@ -40,37 +42,66 @@ done
 
 export DOTFILES=$HOME/.dotfiles
 
-# Update dotfiles themselves
-echo "› git pull"
-git -C $DOTFILES pull
+failed=()
+
+# step <name> <command...>: run a step, record it if it fails, keep going.
+step() {
+  local name=$1; shift
+  echo "› $name"
+  if ! "$@"; then
+    echo "✗ $name failed" >&2
+    failed+=("$name")
+  fi
+}
+
+# warn <name> <command...>: like step, but a failure is only a warning.
+warn() {
+  local name=$1; shift
+  echo "› $name"
+  "$@" || echo "⚠ $name failed: continuing" >&2
+}
+
+# The ssh config points GitHub at ~/.ssh/github; without it `git pull` over
+# ssh fails on a fresh machine even when the keys are present.
+step "ssh config" bash "$DOTFILES/ssh/install.sh"
+
+# Not fatal: the GitHub key may not be set up yet on a fresh machine.
+warn "git pull" git -C "$DOTFILES" pull
 
 if [ "$(uname -s)" = "Darwin" ]; then
   # ── macOS ──────────────────────────────────────────────────────────────────
-  # Set macOS defaults
-  $DOTFILES/macos/set-defaults.sh
+  step "macos defaults" "$DOTFILES/macos/set-defaults.sh"
+  step "macos hostname" "$DOTFILES/macos/set-hostname.sh"
 
-  # Set macOS hostname
-  $DOTFILES/macos/set-hostname.sh
+  step "homebrew install" "$DOTFILES/homebrew/install.sh"
 
-  # Install homebrew
-  if [ -f "$DOTFILES/homebrew/install.sh" ]; then
-    $DOTFILES/homebrew/install.sh 2>&1
+  # A freshly installed Homebrew isn't on PATH yet.
+  if ! command -v brew >/dev/null; then
+    for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+      [ -x "$b" ] && eval "$("$b" shellenv)" && break
+    done
   fi
 
-  # Upgrade homebrew
-  echo "› brew update"
-  brew update
-
-  echo "› brew upgrade"
-  brew upgrade
+  if command -v brew >/dev/null; then
+    # Not fatal: a broken third-party tap shouldn't block everything else.
+    warn "brew update" brew update
+    step "brew upgrade" brew upgrade
+  else
+    echo "✗ brew not found: skipping brew update/upgrade" >&2
+    failed+=("brew")
+  fi
 
 elif [ -f /etc/debian_version ]; then
   # ── Debian / Linux Mint / Ubuntu ───────────────────────────────────────────
-  echo "› apt update & upgrade"
-  sudo apt-get update -qq
-  sudo apt-get upgrade -y -qq
+  step "apt update" sudo apt-get update -qq
+  step "apt upgrade" sudo apt-get upgrade -y -qq
 fi
 
 # Install software (topic installers + OS packages)
-echo "› script/install"
-$DOTFILES/script/install
+step "script/install" "$DOTFILES/script/install"
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "✗ dot: ${#failed[@]} step(s) failed: ${failed[*]}" >&2
+  exit 1
+fi
+echo "✓ dot: all steps succeeded"

@@ -1,19 +1,55 @@
 #!/usr/bin/env bash
 #
 # Run all dotfiles installers.
+#
+# Every step runs even if an earlier one failed; failures are listed at the end
+# and make the script exit non-zero.
 
-set -e
+set -uo pipefail
 
-cd "$(dirname $0)"/..
+cd "$(dirname "$0")"/..
 
-# Install OS-level packages first
+failed=()
+
+# Trust every third-party tap the Brewfile uses (`tap 'a/b'` and
+# `brew 'a/b/formula'`), so Homebrew agrees to load them. Listing a tap in our
+# own Brewfile is the decision to trust it.
+trust_brewfile_taps() {
+  brew help trust >/dev/null 2>&1 || return 0   # older Homebrew: no trust needed
+  local taps tap rc=0
+  taps=$(sed -nE \
+    -e "s/^tap '([^']+)'.*/\1/p" \
+    -e "s/^(brew|cask) '([^'/]+\/[^'/]+)\/[^']+'.*/\2/p" Brewfile | sort -u)
+  for tap in $taps; do
+    brew tap "$tap" && brew trust --tap "$tap" >/dev/null || rc=1
+  done
+  return $rc
+}
+
+# Install OS-level packages first. A failure here (e.g. a formula renamed
+# upstream) is recorded, but the topic installers still run.
 if [ "$(uname -s)" = "Darwin" ]; then
+  echo "› brew trust taps"
+  trust_brewfile_taps || { echo "✗ trusting Brewfile taps failed" >&2; failed+=("brew trust"); }
   echo "› brew bundle"
-  brew bundle
+  brew bundle || { echo "✗ brew bundle failed" >&2; failed+=("brew bundle"); }
 elif [ -f /etc/debian_version ]; then
   echo "› install linux packages"
-  ./linux/install-packages.sh
+  ./linux/install-packages.sh || { echo "✗ linux packages failed" >&2; failed+=("linux packages"); }
 fi
 
 echo "› run all install.sh scripts"
-find . -name install.sh ! -path './linux/*' | while read installer ; do sh -c "${installer}" ; done
+while read -r installer; do
+  echo "› ${installer}"
+  # </dev/null keeps an installer from reading the rest of the list from our stdin
+  if ! bash "${installer}" </dev/null; then
+    echo "✗ ${installer} failed" >&2
+    failed+=("${installer}")
+  fi
+done < <(find . -name install.sh ! -path './linux/*' | sort)
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "✗ ${#failed[@]} install step(s) failed:" >&2
+  printf '  %s\n' "${failed[@]}" >&2
+  exit 1
+fi

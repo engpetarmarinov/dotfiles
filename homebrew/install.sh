@@ -15,7 +15,9 @@ if test ! $(which brew)
 then
   echo "  Installing Homebrew for you."
 
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh) \
+    || { echo "✗ could not download the Homebrew installer" >&2; exit 1; }
+  /bin/bash -c "$installer" || { echo "✗ Homebrew installer failed" >&2; exit 1; }
 fi
 
 exit 0
