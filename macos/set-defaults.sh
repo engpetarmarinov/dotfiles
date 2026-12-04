@@ -33,8 +33,7 @@ defaults write com.apple.dock showhidden -bool true
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
   '{ enabled = 1; value = { parameters = (113, 12, 524288); type = standard; }; }'
 # Takes effect after logging out and back in (activateSettings reloads some
-# settings, but not this shortcut). On Karabiner machines, Karabiner handles
-# Option+Q immediately.
+# settings, but not this shortcut).
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
 # Modifier key remaps (Caps Lock → Esc, etc.) on Macs without Karabiner
