@@ -35,6 +35,9 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
 # Reload keyboard shortcuts without logging out
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
+# Modifier key remaps (Caps Lock → Esc, etc.) on Macs without Karabiner
+bash "$(dirname "$0")/keyboard-modifiers.sh" || echo "⚠ could not set keyboard modifier remaps"
+
 # Keyboard backlight off, and don't turn it back on in low light.
 # No defaults key exists for this, so it calls the private CoreBrightness API.
 swift "$(dirname "$0")/keyboard-backlight.swift" || echo "⚠ could not turn off keyboard backlight"
