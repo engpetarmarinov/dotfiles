@@ -1,9 +1,23 @@
 {
-  "theme": "dark",
-  "remoteControlAtStartup": true,
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/herdr-agent-state.sh\"; [ -f \"$f\" ] || exit 0; bash \"$f\" session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "skipDangerousModePermissionPrompt": true,
-  "hooks": {"SessionStart":[{"matcher":"^(startup|resume|clear|compact|fork)$","hooks":[{"type":"command","command":"bash '/home/petelord/.claude/hooks/herdr-agent-state.sh' session","timeout":10}]}]}
+  "theme": "dark",
+  "remoteControlAtStartup": true,
+  "model": "opus"
 }
