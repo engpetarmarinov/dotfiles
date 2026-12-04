@@ -31,3 +31,8 @@ cask 'rectangle'
 cask 'linearmouse'
 cask 'visual-studio-code'
 cask 'dbeaver-community'
+
+# Karabiner only on machines listed in karabiner/hosts (UK/ISO keyboard)
+karabiner_hosts = File.readlines(File.expand_path('~/.dotfiles/karabiner/hosts'), chomp: true)
+                      .reject { |l| l.empty? || l.start_with?('#') } rescue []
+cask 'karabiner-elements' if karabiner_hosts.include?(`scutil --get LocalHostName 2>/dev/null`.strip)
