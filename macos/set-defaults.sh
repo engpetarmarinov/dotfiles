@@ -30,8 +30,10 @@ defaults write com.apple.dock showhidden -bool true
 
 # Option+Q switches keyboard layout ("Select the previous input source", id 60).
 # parameters = (char code of 'q', virtual key code of Q, Option modifier mask)
+# XML value, not '{ enabled = 1; ... }': that old-style syntax stores everything
+# as strings, and macOS ignores the shortcut.
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
-  '{ enabled = 1; value = { parameters = (113, 12, 524288); type = standard; }; }'
+  '<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>113</integer><integer>12</integer><integer>524288</integer></array><key>type</key><string>standard</string></dict></dict>'
 # Takes effect after logging out and back in (activateSettings reloads some
 # settings, but not this shortcut).
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
