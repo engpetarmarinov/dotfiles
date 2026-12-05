@@ -2,6 +2,7 @@ cask_args appdir: '/Applications'
 
 
 brew 'bat'
+brew 'gh'
 brew 'lazygit'
 brew 'lazydocker'
 brew 'rg'
