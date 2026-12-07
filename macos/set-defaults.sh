@@ -14,6 +14,19 @@ defaults write com.apple.dock autohide -bool true
 # Automatically hide the menu bar in macOS for all apps
 defaults write NSGlobalDomain _HIHideMenuBar -bool true
 
+# Always show the Sound icon in the menu bar.
+# "VisibleCC" key is macOS 26+; the -currentHost "Sound = 18" is the older form.
+defaults write com.apple.controlcenter "NSStatusItem VisibleCC Sound" -bool true
+defaults -currentHost write com.apple.controlcenter Sound -int 18
+# Place it right next to the clock. Positions count from the right edge of the
+# screen, so a lower number sits closer to the clock (Wi-Fi is ~166 here).
+defaults write com.apple.controlcenter "NSStatusItem Preferred Position Sound" -int 100
+
+# Always show the input source (keyboard language) menu, just left of Sound.
+defaults write com.apple.TextInputMenu visible -bool true
+defaults write com.apple.TextInputMenuAgent "NSStatusItem VisibleCC Item-0" -bool true
+defaults write com.apple.TextInputMenuAgent "NSStatusItem Preferred Position Item-0" -int 130
+
 # Disable natural scrolling
 defaults write -g com.apple.swipescrolldirection -bool false
 
@@ -49,3 +62,5 @@ swift "$(dirname "$0")/keyboard-backlight.swift" || echo "⚠ could not turn off
 killall Dock
 killall Finder
 killall SystemUIServer
+killall ControlCenter
+killall TextInputMenuAgent
