@@ -47,6 +47,10 @@ defaults write com.apple.dock showhidden -bool true
 # as strings, and macOS ignores the shortcut.
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
   '<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>113</integer><integer>12</integer><integer>524288</integer></array><key>type</key><string>standard</string></dict></dict>'
+# Cmd+` cycles windows of the current app ("Move focus to next window", id 27).
+# parameters = (char code of '`', virtual key code of `, Command modifier mask)
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 27 \
+  '<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>96</integer><integer>50</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
 # Takes effect after logging out and back in (activateSettings reloads some
 # settings, but not this shortcut).
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
